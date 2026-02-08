@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O-NET English Exam 2567 (Grade 6)</title>
+    
+    <!-- Tailwind CSS for Vivid UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Grading Reports -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Requested Font Family */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #f3f4f6;
+        }
+
+        .khan-card {
+            background: white;
+            border: 1px solid #dedede;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #1865f2; /* Khan Academy Blue */
+            color: white;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #1452c2;
+        }
+
+        .hint-box {
+            background-color: #e7f4ff;
+            border-left: 4px solid #1865f2;
+            display: none;
+        }
+
+        /* Timer Animations */
+        @keyframes pulse-red {
+            0% { color: #ef4444; }
+            50% { color: #b91c1c; }
+            100% { color: #ef4444; }
+        }
+        .urgent-time {
+            animation: pulse-red 1s infinite;
+            font-weight: bold;
+        }
+
+        /* Option Selection Styling */
+        .option-label {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-input:checked + .option-content {
+            background-color: #e7f4ff;
+            border-color: #1865f2;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md p-4 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">O-NET English 63 (2567 B.E.)</h1>
+                <p class="text-sm text-slate-500">Grade 6 Bilingual Program</p>
+            </div>
+            <div id="header-info" class="hidden text-right">
+                <div class="text-lg font-bold text-blue-700" id="global-timer">45:00</div>
+                <div class="text-xs text-gray-500">Total Time Remaining</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-3xl mx-auto">
+            
+            <!-- Screen 1: Welcome / Login -->
+            <div id="welcome-screen" class="khan-card p-8 text-center">
+                <div class="flex justify-center mb-6">
+                    <i data-lucide="book-open" class="w-16 h-16 text-blue-600"></i>
+                </div>
+                <h2 class="text-3xl font-bold mb-4">Welcome to the Exam</h2>
+                <p class="mb-6 text-lg text-gray-600">
+                    You have <strong>45 minutes</strong> to complete <strong>32 questions</strong>. 
+                    <br>Each question has a specific time limit. Once the time is up, the page will move to the next question automatically.
+                </p>
+                
+                <div class="max-w-md mx-auto space-y-4 text-left">
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Student Name</label>
+                        <input type="text" id="student-name" class="w-full p-3 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none" placeholder="e.g. Somsri Jaidee">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Student Number</label>
+                        <input type="text" id="student-number" class="w-full p-3 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none" placeholder="e.g. 12345">
+                    </div>
+                    <button onclick="startExam()" class="w-full btn-primary py-3 rounded-md font-bold text-lg mt-4">Start Exam</button>
+                </div>
+            </div>
+
+            <!-- Screen 2: Quiz Interface -->
+            <div id="quiz-screen" class="hidden">
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+
+                <div class="khan-card p-6 md:p-8 relative">
+                    <!-- Question Timer Indicator -->
+                    <div class="absolute top-4 right-4 flex items-center space-x-2 text-gray-600">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span id="question-timer" class="font-bold text-lg">00:00</span>
+                        <span class="text-xs text-gray-400">(for this question)</span>
+                    </div>
+
+                    <div class="mb-2">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide" id="question-category">Grammar</span>
+                        <span class="text-gray-400 text-sm ml-2">Question <span id="q-current">1</span> of 32</span>
+                    </div>
+
+                    <!-- Question Content -->
+                    <div id="question-container" class="mt-4 mb-6">
+                        <!-- Content injected via JS -->
+                    </div>
+
+                    <!-- Options -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Hint Section (Khan Style) -->
+                    <div class="mt-8 pt-4 border-t border-gray-100">
+                        <button onclick="toggleHint()" class="text-blue-600 hover:text-blue-800 text-sm font-bold flex items-center">
+                            <i data-lucide="lightbulb" class="w-4 h-4 mr-1"></i> Stuck? Get a hint
+                        </button>
+                        <div id="hint-display" class="hint-box mt-3 p-4 text-sm text-gray-700 rounded-r-md">
+                            <!-- Hint text -->
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="mt-8 flex justify-end">
+                        <button onclick="nextQuestion()" class="btn-primary px-8 py-3 rounded-md font-bold text-lg flex items-center">
+                            Next Question <i data-lucide="arrow-right" class="w-5 h-5 ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 3: Results -->
+            <div id="results-screen" class="hidden space-y-6">
+                <div class="khan-card p-8 text-center">
+                    <div class="inline-block p-3 rounded-full bg-green-100 mb-4">
+                        <i data-lucide="check-circle" class="w-12 h-12 text-green-600"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-2">Exam Completed!</h2>
+                    <p class="text-gray-600">Here is your performance report.</p>
+                    
+                    <div class="grid grid-cols-3 gap-4 mt-8 border-t border-b py-6">
+                        <div>
+                            <div class="text-sm text-gray-500">Score</div>
+                            <div class="text-3xl font-bold text-blue-600"><span id="score-val">0</span>/32</div>
+                        </div>
+                        <div>
+                            <div class="text-sm text-gray-500">Percentage</div>
+                            <div class="text-3xl font-bold text-blue-600"><span id="percent-val">0</span>%</div>
+                        </div>
+                        <div>
+                            <div class="text-sm text-gray-500">Time Taken</div>
+                            <div class="text-3xl font-bold text-blue-600" id="time-taken-val">00:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Chart -->
+                    <div class="khan-card p-6">
+                        <h3 class="font-bold text-lg mb-4">Performance by Category</h3>
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+
+                    <!-- Analysis -->
+                    <div class="khan-card p-6">
+                        <h3 class="font-bold text-lg mb-4">Detailed Analysis</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-bold text-green-600 text-sm uppercase">Strengths</h4>
+                                <p id="strengths-text" class="text-sm text-gray-700 italic">Calculating...</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-red-500 text-sm uppercase">Weaknesses</h4>
+                                <p id="weaknesses-text" class="text-sm text-gray-700 italic">Calculating...</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-blue-500 text-sm uppercase">Recommendations</h4>
+                                <p id="recommendation-text" class="text-sm text-gray-700">Practice more past papers.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center pb-8">
+                    <button onclick="downloadReport()" class="bg-white border-2 border-blue-600 text-blue-600 hover:bg-blue-50 px-8 py-3 rounded-md font-bold text-lg flex items-center mx-auto">
+                        <i data-lucide="download" class="w-5 h-5 mr-2"></i> Download Grading Report (.doc)
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- 1. CONFIGURATION & DATA ---
+        
+        // Answer Key extracted from user image: 
+        // 1:2, 2:4, 3:1, 4:2, 5:3, 6:2, 7:1, 8:1, 9:4, 10:1, 
+        // 11:1, 12:4, 13:3, 14:4, 15:3, 16:1, 17:4, 18:2, 19:2, 20:3, 
+        // 21:3, 22:3, 23:4, 24:1, 25:4, 26:1, 27:3, 28:3, 29:1, 30:1, 
+        // 31:4, 32:3
+
+        // Mock Question Data (Simulating O-NET Content based on correct answers)
+        const questions = [
+            {
+                id: 1, type: "Conversation", time: 60, correct: 2, category: "Speaking",
+                text: "<b>Situation:</b> At school.<br>Teacher: Good morning, students. How are you today?<br>Students: _______________",
+                options: ["I am a student.", "Fine, thank you.", "Good morning.", "It is nice."],
+                hint: "When someone asks 'How are you?', you should describe your feelings or well-being."
+            },
+            {
+                id: 2, type: "Vocabulary", time: 45, correct: 4, category: "Vocabulary",
+                text: "Look at the picture.<br><div class='bg-gray-100 p-4 rounded text-center my-2'><i data-lucide='cloud-rain' class='w-12 h-12 mx-auto mb-1'></i></div>Which season is it likely to be?",
+                options: ["Summer", "Winter", "Spring", "Rainy"],
+                hint: "The icon shows clouds and rain drops."
+            },
+            {
+                id: 3, type: "Grammar", time: 60, correct: 1, category: "Grammar",
+                text: "A: What is your favorite subject?<br>B: ________. I like numbers and calculation.",
+                options: ["Math", "English", "Art", "Music"],
+                hint: "The keyword is 'calculation' and 'numbers'."
+            },
+            {
+                id: 4, type: "Grammar", time: 60, correct: 2, category: "Grammar",
+                text: "I go to the temple to _________ on Visakha Bucha Day.",
+                options: ["pay respect to parents", "make merit", "splash water", "float a krathong"],
+                hint: "Visakha Bucha is a religious Buddhist holiday involving temples."
+            },
+            {
+                id: 5, type: "Reading", time: 90, correct: 3, category: "Reading",
+                text: "<b>Read the sign:</b> <div class='border-2 border-red-500 p-2 inline-block font-bold text-red-500 my-2 rounded'>NO SMOKING</div><br>Where can you see this sign?",
+                options: ["In a private house", "In the forest", "In the hospital", "In the ocean"],
+                hint: "Hospitals are public places where health is priority."
+            },
+            {
+                id: 6, type: "Grammar", time: 60, correct: 2, category: "Grammar",
+                text: "Yesterday, my mother ________ to the market.",
+                options: ["go", "went", "goes", "going"],
+                hint: "'Yesterday' indicates the Past Simple Tense."
+            },
+            {
+                id: 7, type: "Vocabulary", time: 45, correct: 1, category: "Vocabulary",
+                text: "Which animal can fly?",
+                options: ["Bat", "Cat", "Rat", "Dog"],
+                hint: "It is the only mammal capable of true flight."
+            },
+            {
+                id: 8, type: "Reading", time: 100, correct: 1, category: "Reading",
+                text: "Malee wants to make a sandwich. She needs bread, ham, and cheese. She does not have cheese. <br>What does she need to buy?",
+                options: ["Cheese", "Bread", "Ham", "Sandwich"],
+                hint: "The text says she 'does not have' this specific ingredient."
+            },
+            {
+                id: 9, type: "Conversation", time: 60, correct: 4, category: "Speaking",
+                text: "A: Would you like some juice?<br>B: ________. I am very thirsty.",
+                options: ["No, thank you", "Yes, I can", "No, I don't", "Yes, please"],
+                hint: "B is 'thirsty', so they would accept the drink politely."
+            },
+            {
+                id: 10, type: "Grammar", time: 60, correct: 1, category: "Grammar",
+                text: "How ________ eggs do we need for the omelet?",
+                options: ["many", "much", "long", "often"],
+                hint: "'Eggs' are countable nouns."
+            },
+            {
+                id: 11, type: "Vocabulary", time: 45, correct: 1, category: "Vocabulary",
+                text: "A: Who catches thieves?<br>B: A ________.",
+                options: ["policeman", "doctor", "teacher", "farmer"],
+                hint: "This person's job is to enforce the law."
+            },
+            {
+                id: 12, type: "Grammar", time: 60, correct: 4, category: "Grammar",
+                text: "Suda is ________ than Malee.",
+                options: ["tall", "tallest", "the tall", "taller"],
+                hint: "Comparing two people requires the comparative form (-er)."
+            },
+            {
+                id: 13, type: "Reading", time: 120, correct: 3, category: "Reading",
+                text: "<div class='bg-yellow-50 p-3 mb-2 border border-yellow-200'><b>Recipe:</b><br>1. Boil water.<br>2. Add noodles.<br>3. Add seasoning.<br>4. Serve hot.</div>What is the last step?",
+                options: ["Boil water", "Add noodles", "Serve hot", "Add seasoning"],
+                hint: "Look at number 4 in the list."
+            },
+            {
+                id: 14, type: "Grammar", time: 60, correct: 4, category: "Grammar",
+                text: "Where ________ you live?",
+                options: ["is", "are", "does", "do"],
+                hint: "With 'you', we use the auxiliary verb 'do'."
+            },
+            {
+                id: 15, type: "Conversation", time: 60, correct: 3, category: "Speaking",
+                text: "<b>Situation:</b> You stepped on your friend's foot.<br>You: _______________<br>Friend: That's alright.",
+                options: ["Thank you.", "Good job.", "I am sorry.", "You are welcome."],
+                hint: "You need to apologize for an accident."
+            },
+            {
+                id: 16, type: "Reading", time: 120, correct: 1, category: "Reading",
+                text: "<table class='w-full border mb-2'><tr><td class='border p-1'>Name</td><td class='border p-1'>Age</td></tr><tr><td class='border p-1'>Tom</td><td class='border p-1'>12</td></tr><tr><td class='border p-1'>Ann</td><td class='border p-1'>11</td></tr></table>Who is older?",
+                options: ["Tom", "Ann", "Both", "None"],
+                hint: "12 is a higher number than 11."
+            },
+            {
+                id: 17, type: "Vocabulary", time: 45, correct: 4, category: "Vocabulary",
+                text: "We use our ________ to listen to music.",
+                options: ["eyes", "nose", "mouth", "ears"],
+                hint: "The sense of hearing belongs to this organ."
+            },
+            {
+                id: 18, type: "Grammar", time: 60, correct: 2, category: "Grammar",
+                text: "The library is ________ the school and the temple.",
+                options: ["in", "between", "on", "at"],
+                hint: "When an object is in the middle of two other things, use 'between'."
+            },
+            {
+                id: 19, type: "Grammar", time: 60, correct: 2, category: "Grammar",
+                text: "Please ________ quiet. The baby is sleeping.",
+                options: ["do", "be", "are", "is"],
+                hint: "This is an imperative sentence asking for a state of being."
+            },
+            {
+                id: 20, type: "Vocabulary", time: 60, correct: 3, category: "Vocabulary",
+                text: "January is the ________ month of the year.",
+                options: ["last", "second", "first", "third"],
+                hint: "The year starts with January."
+            },
+            {
+                id: 21, type: "Reading", time: 120, correct: 3, category: "Reading",
+                text: "Tom likes to play football. He plays every day after school. He wants to be a football player.<br>When does Tom play football?",
+                options: ["In the morning", "At noon", "In the evening", "At night"],
+                hint: "'After school' usually happens in the evening/late afternoon."
+            },
+            {
+                id: 22, type: "Grammar", time: 60, correct: 3, category: "Grammar",
+                text: "She ________ not like spicy food.",
+                options: ["do", "don't", "does", "doing"],
+                hint: "'She' is singular, so we use 'does'."
+            },
+            {
+                id: 23, type: "Conversation", time: 60, correct: 4, category: "Speaking",
+                text: "A: ________ is that pen?<br>B: It is 20 Baht.",
+                options: ["How many", "How tall", "How old", "How much"],
+                hint: "We use 'How much' to ask for price."
+            },
+            {
+                id: 24, type: "Vocabulary", time: 45, correct: 1, category: "Vocabulary",
+                text: "The sun rises in the ________.",
+                options: ["East", "West", "North", "South"],
+                hint: "It sets in the West and rises in the opposite direction."
+            },
+            {
+                id: 25, type: "Grammar", time: 60, correct: 4, category: "Grammar",
+                text: "They ________ football now.",
+                options: ["play", "played", "plays", "are playing"],
+                hint: "'Now' indicates Present Continuous Tense (is/am/are + v.ing)."
+            },
+            {
+                id: 26, type: "Reading", time: 120, correct: 1, category: "Reading",
+                text: "John is from America. He speaks ________.",
+                options: ["English", "Thai", "Chinese", "Japanese"],
+                hint: "The primary language of the USA."
+            },
+            {
+                id: 27, type: "Vocabulary", time: 60, correct: 3, category: "Vocabulary",
+                text: "Valentine's Day is in ________.",
+                options: ["January", "December", "February", "March"],
+                hint: "It is the second month of the year."
+            },
+            {
+                id: 28, type: "Grammar", time: 60, correct: 3, category: "Grammar",
+                text: "There are twelve ________ in a year.",
+                options: ["days", "weeks", "months", "minutes"],
+                hint: "Jan, Feb, Mar... these are called?"
+            },
+            {
+                id: 29, type: "Conversation", time: 60, correct: 1, category: "Speaking",
+                text: "A: Happy Birthday!<br>B: ________",
+                options: ["Thank you.", "You're welcome.", "Good bye.", "I am sorry."],
+                hint: "When someone wishes you well, you thank them."
+            },
+            {
+                id: 30, type: "Reading", time: 120, correct: 1, category: "Reading",
+                text: "On Halloween, children dress up as ghosts. They say 'Trick or Treat'.<br>What do they wear?",
+                options: ["Costumes", "Uniforms", "Pajamas", "Swimsuits"],
+                hint: "Dressing up as ghosts implies wearing a costume."
+            },
+            {
+                id: 31, type: "Vocabulary", time: 45, correct: 4, category: "Vocabulary",
+                text: "Red, Blue, and Yellow are ________.",
+                options: ["fruits", "vehicles", "shapes", "colors"],
+                hint: "They describe the hue of objects."
+            },
+            {
+                id: 32, type: "Grammar", time: 60, correct: 3, category: "Grammar",
+                text: "________ is your best friend?",
+                options: ["What", "Where", "Who", "When"],
+                hint: "We use 'Who' when asking about a person."
+            }
+        ];
+
+        // --- 2. STATE MANAGEMENT ---
+        let currentQuestionIndex = 0;
+        let answers = new Array(questions.length).fill(null);
+        let studentInfo = { name: "", number: "" };
+        
+        let globalTimeLeft = 45 * 60; // 45 minutes in seconds
+        let questionTimeLeft = 0;
+        let globalTimerInterval;
+        let questionTimerInterval;
+        let examStartTime;
+
+        // --- 3. DOM ELEMENTS ---
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const headerInfo = document.getElementById('header-info');
+        
+        // --- 4. FUNCTIONS ---
+
+        function startExam() {
+            const nameInput = document.getElementById('student-name').value;
+            const numInput = document.getElementById('student-number').value;
+
+            if(!nameInput || !numInput) {
+                alert("Please enter both Name and Student Number.");
+                return;
+            }
+
+            studentInfo.name = nameInput;
+            studentInfo.number = numInput;
+
+            welcomeScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            headerInfo.classList.remove('hidden');
+
+            examStartTime = new Date();
+            lucide.createIcons();
+            
+            startGlobalTimer();
+            renderQuestion();
+        }
+
+        function startGlobalTimer() {
+            const timerDisplay = document.getElementById('global-timer');
+            globalTimerInterval = setInterval(() => {
+                globalTimeLeft--;
+                
+                const minutes = Math.floor(globalTimeLeft / 60);
+                const seconds = globalTimeLeft % 60;
+                timerDisplay.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+                if (globalTimeLeft <= 300) { // Last 5 mins
+                    timerDisplay.classList.add('urgent-time');
+                }
+
+                if (globalTimeLeft <= 0) {
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                finishExam();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            
+            // UI Updates
+            document.getElementById('q-current').innerText = currentQuestionIndex + 1;
+            document.getElementById('question-category').innerText = q.category;
+            document.getElementById('question-container').innerHTML = `<p class="text-xl font-medium leading-relaxed">${q.text}</p>`;
+            document.getElementById('hint-display').innerHTML = q.hint;
+            document.getElementById('hint-display').style.display = 'none';
+
+            // Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const optId = idx + 1;
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <label class="option-label flex items-center group">
+                        <input type="radio" name="answer" value="${optId}" class="option-input hidden">
+                        <div class="option-content w-full p-4 border border-gray-200 rounded-lg group-hover:bg-blue-50 group-hover:border-blue-300 flex items-center transition-all">
+                            <div class="w-8 h-8 rounded-full border-2 border-gray-300 flex items-center justify-center mr-4 text-gray-500 font-bold group-hover:border-blue-500 group-hover:text-blue-500">
+                                ${optId}
+                            </div>
+                            <span class="text-lg">${opt}</span>
+                        </div>
+                    </label>
+                `;
+                // Add click listener to save answer
+                div.querySelector('input').addEventListener('change', () => {
+                    answers[currentQuestionIndex] = optId;
+                });
+                optionsContainer.appendChild(div);
+            });
+
+            // Progress Bar
+            const percent = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            // Individual Timer Logic
+            questionTimeLeft = q.time;
+            startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            const qTimerDisplay = document.getElementById('question-timer');
+            clearInterval(questionTimerInterval);
+            
+            updateQTimerDisplay(qTimerDisplay); // Initial show
+
+            questionTimerInterval = setInterval(() => {
+                questionTimeLeft--;
+                updateQTimerDisplay(qTimerDisplay);
+
+                if (questionTimeLeft <= 0) {
+                    clearInterval(questionTimerInterval);
+                    nextQuestion(true); // Auto advance
+                }
+            }, 1000);
+        }
+
+        function updateQTimerDisplay(element) {
+            const m = Math.floor(questionTimeLeft / 60);
+            const s = questionTimeLeft % 60;
+            element.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+            
+            if(questionTimeLeft < 10) {
+                element.classList.add('text-red-500');
+            } else {
+                element.classList.remove('text-red-500');
+            }
+        }
+
+        function toggleHint() {
+            const hintBox = document.getElementById('hint-display');
+            if (hintBox.style.display === 'none') {
+                hintBox.style.display = 'block';
+            } else {
+                hintBox.style.display = 'none';
+            }
+        }
+
+        function nextQuestion(auto = false) {
+            // Stop current Q timer
+            clearInterval(questionTimerInterval);
+
+            // If triggered manually, check if answered. If auto, just move.
+            if (!auto) {
+                const selected = document.querySelector('input[name="answer"]:checked');
+                if (selected) {
+                    answers[currentQuestionIndex] = parseInt(selected.value);
+                }
+            }
+
+            currentQuestionIndex++;
+            renderQuestion();
+        }
+
+        function finishExam() {
+            clearInterval(globalTimerInterval);
+            clearInterval(questionTimerInterval);
+
+            quizScreen.classList.add('hidden');
+            headerInfo.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            calculateResults();
+        }
+
+        function calculateResults() {
+            let score = 0;
+            let catStats = {
+                "Grammar": { total: 0, correct: 0 },
+                "Vocabulary": { total: 0, correct: 0 },
+                "Reading": { total: 0, correct: 0 },
+                "Speaking": { total: 0, correct: 0 }
+            };
+
+            questions.forEach((q, idx) => {
+                const isCorrect = answers[idx] === q.correct;
+                if (isCorrect) score++;
+                
+                if (catStats[q.category]) {
+                    catStats[q.category].total++;
+                    if (isCorrect) catStats[q.category].correct++;
+                }
+            });
+
+            // Update UI Numbers
+            document.getElementById('score-val').innerText = score;
+            document.getElementById('percent-val').innerText = Math.round((score / 32) * 100);
+            
+            const endTime = new Date();
+            const timeDiff = Math.floor((endTime - examStartTime) / 1000);
+            const minTaken = Math.floor(timeDiff / 60);
+            const secTaken = timeDiff % 60;
+            document.getElementById('time-taken-val').innerText = `${minTaken}m ${secTaken}s`;
+
+            // Analysis Text
+            let strengths = [];
+            let weaknesses = [];
+            
+            for (const [cat, data] of Object.entries(catStats)) {
+                if(data.total === 0) continue;
+                const pct = data.correct / data.total;
+                if (pct >= 0.7) strengths.push(`${cat} (${data.correct}/${data.total})`);
+                if (pct < 0.5) weaknesses.push(`${cat} (${data.correct}/${data.total})`);
+            }
+
+            document.getElementById('strengths-text').innerText = strengths.length > 0 ? strengths.join(", ") : "None detected yet. Keep practicing!";
+            document.getElementById('weaknesses-text').innerText = weaknesses.length > 0 ? weaknesses.join(", ") : "Great job! No major weaknesses.";
+            
+            if (score > 25) {
+                document.getElementById('recommendation-text').innerText = "Excellent work! Try reading English novels to challenge yourself further.";
+            } else if (score > 15) {
+                document.getElementById('recommendation-text').innerText = "Good effort. Review the grammar rules in the questions you missed.";
+            } else {
+                document.getElementById('recommendation-text').innerText = "Don't give up! Focus on building your vocabulary bank first.";
+            }
+
+            // Draw Chart
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: Object.keys(catStats),
+                    datasets: [{
+                        label: 'Accuracy',
+                        data: Object.values(catStats).map(d => (d.total > 0 ? (d.correct/d.total)*100 : 0)),
+                        fill: true,
+                        backgroundColor: 'rgba(24, 101, 242, 0.2)',
+                        borderColor: 'rgb(24, 101, 242)',
+                        pointBackgroundColor: 'rgb(24, 101, 242)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(24, 101, 242)'
+                    }]
+                },
+                options: {
+                    elements: { line: { borderWidth: 3 } },
+                    scales: { r: { suggestedMin: 0, suggestedMax: 100 } }
+                }
+            });
+            
+            // Prepare data for export
+            window.examData = {
+                student: studentInfo,
+                score: score,
+                percentage: Math.round((score / 32) * 100),
+                breakdown: catStats
+            };
+        }
+
+        function downloadReport() {
+            const d = window.examData;
+            
+            const content = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Exam Report</title>
+                <style>
+                    body { font-family: 'Times New Roman', serif; }
+                    table { border-collapse: collapse; width: 100%; }
+                    td, th { border: 1px solid #000; padding: 8px; text-align: left; }
+                    .header { text-align: center; font-weight: bold; font-size: 24px; margin-bottom: 20px; }
+                    .score-box { background-color: #f0f0f0; padding: 10px; border: 1px solid #999; text-align: center; margin: 20px 0; }
+                </style>
+                </head><body>
+                <div class="header">O-NET English Exam 63 - Grading Report</div>
+                <p><b>Student Name:</b> ${d.student.name}</p>
+                <p><b>Student Number:</b> ${d.student.number}</p>
+                <p><b>Date:</b> ${new Date().toLocaleDateString()}</p>
+                
+                <div class="score-box">
+                    <h2>Final Score: ${d.score} / 32</h2>
+                    <h3>Percentage: ${d.percentage}%</h3>
+                </div>
+
+                <h3>Performance Breakdown</h3>
+                <table>
+                    <thead>
+                        <tr><th>Category</th><th>Correct</th><th>Total</th><th>Percentage</th></tr>
+                    </thead>
+                    <tbody>
+                        ${Object.keys(d.breakdown).map(k => `
+                            <tr>
+                                <td>${k}</td>
+                                <td>${d.breakdown[k].correct}</td>
+                                <td>${d.breakdown[k].total}</td>
+                                <td>${Math.round((d.breakdown[k].correct/d.breakdown[k].total)*100)}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <h3>Summary</h3>
+                <p>The student demonstrated strong skills in <b>${document.getElementById('strengths-text').innerText}</b>.</p>
+                <p>Areas that require improvement include <b>${document.getElementById('weaknesses-text').innerText}</b>.</p>
+                
+                </body></html>
+            `;
+
+            const blob = new Blob(['\ufeff', content], {
+                type: 'application/msword'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Exam_Report_${d.student.name.replace(/\s+/g, '_')}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize icons on load
+        lucide.createIcons();
+
+    </script>
+</body>
+</html>
